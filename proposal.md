@@ -24,7 +24,7 @@ False data injection remains the topic. Solar inverters and the network simulati
 
 German grid operators may throttle heat pumps and wallboxes when a low-voltage grid is congested, but only on the basis of a calculated grid state [1]. Few connections have a smart meter, so the load of the others is estimated. A guideline by VDE FNN recommends how many smart meters are needed. For radial grids with a measurement of the transformer total, it is 30 % of the suitable connections [2].
 
-These levels were derived for accuracy, assuming honest measurements. It is open whether they still hold when some meters send false data, and whether the operator would notice.
+These levels were derived for accuracy, assuming that no meter is manipulated. It is open whether they still hold when some meters send false data, and whether the operator would notice.
 
 ## 3. Related work and gap
 

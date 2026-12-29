@@ -133,7 +133,7 @@ runs over 200 high-load situations.
 \noindent\small\setstretch{1.15}%
 Operators of low-voltage grids estimate the state of their grid from a few smart meters, because most
 homes do not have one. A German guideline recommends how many meters are needed~\cite{hinweis}. It was
-derived for accuracy and assumes that every meter is honest. This report asks how smart-meter coverage
+derived for accuracy and assumes that no meter is manipulated. This report asks how smart-meter coverage
 affects the accuracy and the attack detection of state estimation when six meters send false data.
 
 \smallskip\noindent We first replicate the attack study of Volkmann et al.~\cite{volkmann}. Seven of the eight values in its
@@ -141,16 +141,16 @@ main results table lie within the range of our 40 repetitions, but only four of 
 printed in its figures do. We then keep its random attack and change only the coverage, from 15 to
 100\,\% of homes.
 
-\smallskip\noindent With honest meters, the 99th percentile of the current error falls from \textbf{11.7\,\%} to
+\smallskip\noindent Without an attack, the 99th percentile of the current error falls from \textbf{11.7\,\%} to
 \textbf{0.3\,\%} as coverage rises. Under attack it stays between \textbf{10.7 and 12.4\,\%} at every
 coverage, above the published limit of 10\,\%. At the
-recommended 30\,\% coverage, honest meters only just meet this limit across all lines, and miss it on the
-most loaded line. False power readings cause the error under attack. They add no alarms
+recommended 30\,\% coverage, the estimate without an attack only just meets this limit across all lines, and misses it on
+the most loaded line. False power readings cause the error under attack. They add no alarms
 to the chi-squared test up to 90\,\% coverage, where only three homes have no meter. Once every home is
 metered, they raise the alarm rate to \textbf{91\,\%}. The reason is the way unmetered homes are
 estimated: they absorb whatever a false meter leaves out, so the total still matches.
 
-\smallskip\noindent In the grid studied, more meters therefore improve accuracy only if they are honest. The recommended
+\smallskip\noindent In the grid studied, more meters therefore improve accuracy only if none of them is manipulated. The recommended
 coverage is a level for accuracy, not for security.
 
 \smallskip
@@ -182,8 +182,8 @@ far the estimate shifts. The attacks were tuned to stay undetected, so the paper
 and every bus has a meter. The authors expect that additional measurement equipment would make attacks
 easier to detect, at a higher cost, but do not test this.
 
-Studies of meter coverage have the opposite gap. They vary the number of meters but assume that all of them
-are honest~\cite{fnnstudy,zimmermann}.
+Studies of meter coverage have the opposite gap. They vary the number of meters but assume that none of them
+is manipulated~\cite{fnnstudy,zimmermann}.
 
 \subsection{Contributions}
 \begin{enumerate}
@@ -608,10 +608,10 @@ if the line appears more loaded than it is. 95\,\% intervals in brackets}
 \subsection{Accuracy and Detection}
 Fig.~\ref{fig:main} and Table~\ref{tab:main} show the main result.
 
-\textbf{Honest meters.} The error falls steadily, from 11.7\,\% at 15\,\% coverage to 0.3\,\% at full
+\textbf{Without an attack.} The error falls steadily, from 11.7\,\% at 15\,\% coverage to 0.3\,\% at full
 coverage. At the recommended 30\,\% it is 10.0\,\%, right at the limit.
 
-\textbf{False meters.} The error no longer falls. It lies between 10.7 and 12.4\,\% at every coverage. The
+\textbf{With the attack.} The error no longer falls. It lies between 10.7 and 12.4\,\% at every coverage. The
 effect of the attack is clear from 50\,\% coverage upwards. At 15 and 30\,\% its interval includes zero,
 because the estimate is already poor without an attack.
 
@@ -652,16 +652,16 @@ true loading in each situation. We added this check after the main results were 
 exploratory.
 
 \begin{itemize}
-\item \textbf{The main pattern holds.} With honest meters the error falls to 0.6\,\%. Under attack it stays
+\item \textbf{The main pattern holds.} Without an attack the error falls to 0.6\,\%. Under attack it stays
 above 11\,\%.
-\item \textbf{The recommended 30\,\% does not meet the limit here.} Even with honest meters the error is
+\item \textbf{The recommended 30\,\% does not meet the limit here.} Even without an attack the error is
 12.9\,\%. Whether 30\,\% is enough in our grid depends on which lines are counted.
 \item \textbf{Under attack, the line looks less loaded than it is,} on average by 1.5 to 4.5 points. This is
 the unfavourable direction for an operator who looks for congestion.
 \end{itemize}
 
 \subsection{Hypotheses}
-\textbf{H1 is supported.} The error falls with coverage only when the meters are honest. \textbf{H2 is
+\textbf{H1 is supported.} The error falls with coverage only when no meter is manipulated. \textbf{H2 is
 supported.} False power raises the alarm rate only at full coverage.
 
 \section{Discussion}
@@ -679,9 +679,9 @@ This fits the known weakness of pseudo-measurements~\cite{nyserda}. What our exp
 the effect at the coverage levels a German operator would consider.
 
 \subsection{What It Means for the Recommended Coverage}
-The recommended 30\,\% is a level for accuracy. In our grid it has no margin even with honest meters, and it
-gives no protection against false power readings. Installing more meters improves the honest case but not
-the attacked one. While some homes are estimated, operators should not rely on the chi-squared test alone
+The recommended 30\,\% is a level for accuracy. In our grid it has no margin even without an attack, and it
+gives no protection against false power readings. Installing more meters improves the estimate without an
+attack, but not under attack. While some homes are estimated, operators should not rely on the chi-squared test alone
 to find false meters.
 
 \subsection{Relation to the Base Paper}
@@ -700,7 +700,7 @@ and do not represent all German grids.
 15\,\% of them at full coverage. The share of false meters was not varied.
 \item \textbf{No real overload.} The lines are far below their rating. The study does not show that an
 overload would be missed.
-\item \textbf{Trusted transformer.} The transformer reading is assumed to be honest.
+\item \textbf{Trusted transformer.} The transformer reading is assumed not to be manipulated.
 \item \textbf{Full coverage is unlikely in practice,} so the jump at 100\,\% is mainly an explanation of the
 mechanism.
 \item \textbf{Simplified grid model.} The simulation is balanced and uses 15-minute values. The regulation
@@ -721,7 +721,7 @@ We replicated a published false data injection study and extended it by smart-me
 replication was partly successful: the main table is largely reproduced, half of the averages in the
 figures are not.
 
-In the grid studied, more smart meters make the estimate more accurate only if they are honest. With six
+In the grid studied, more smart meters make the estimate more accurate only if none of them is manipulated. With six
 false meters, the current error stays above the 10\,\% limit at every coverage. False power readings cause
 this error and cannot be seen by the standard test until every home is metered, because homes without a
 meter absorb the difference. The recommended coverage should therefore be read as a level for accuracy, not

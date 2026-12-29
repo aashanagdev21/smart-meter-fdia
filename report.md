@@ -10,7 +10,7 @@ Author: [name, matriculation number] · Supervisor: [name] · 29 December 2026
 
 **Answer for the grid studied**
 
-- With honest meters, more coverage steadily improves the estimate. At 30 % coverage, the level recommended by VDE FNN, the current error is right at the 10 % limit across all lines, and above it (12.9 %) on the most loaded line.
+- Without an attack, more coverage steadily improves the estimate. At 30 % coverage, the level recommended by VDE FNN, the current error is right at the 10 % limit across all lines, and above it (12.9 %) on the most loaded line.
 - With six false meters, the error stays between 10.7 and 12.4 % at every coverage. More meters do not repair the accuracy.
 - False power readings cause this error. They raise no additional alarms up to 90 % coverage. Only when every home is metered does the alarm rate jump, to 91 %.
 
@@ -93,7 +93,7 @@ The random attack of the base paper is kept. Only the share of homes with a smar
 | Noise: estimated load, reference voltage | 25 %, 0.5 % | Zimmermann et al., section 5.1 |
 | Attack | Random values at six meters, Table 1 | Volkmann et al., section 4.2 |
 
-- **Runs:** 24,000. Each situation is estimated with honest readings, all readings false, only power false, and only voltage false, using the same noise and placements. No estimation failed.
+- **Runs:** 24,000. Each situation is estimated without false readings, all readings false, only power false, and only voltage false, using the same noise and placements. No estimation failed.
 - **Uncertainty:** 95 % bootstrap intervals over days, because steps of one day resemble each other.
 - **False meters:** always six. That is every meter at 15 % coverage, but only 15 % of them at full coverage.
 - **Pilot:** 20 other situations were used to test the method. They are not part of these results. The hypotheses and the analysis were written down after the pilot and before the main results were available.
@@ -142,7 +142,7 @@ The voltage error stays below the 2 % limit in every case. All values are in `re
 | 90 % | 2.7 [2.6, 3.1] | 16.3 [14.6, 18.1] | +0.2 | −3.9 |
 | 100 % | 0.6 [0.5, 0.6] | 11.4 [9.8, 12.3] | +0.0 | −1.5 |
 
-The pattern is the same. Two things differ: at 30 % coverage, even honest meters miss the 10 % limit, and under attack the line looks less loaded than it is. All values are in `results/critical_line.json`.
+The pattern is the same. Two things differ: at 30 % coverage, the 10 % limit is missed even without an attack, and under attack the line looks less loaded than it is. All values are in `results/critical_line.json`.
 
 ## 7. Interpretation
 
@@ -150,7 +150,7 @@ The pattern is the same. Two things differ: at 30 % coverage, even honest meters
 2. **H2 is supported.** False power readings do not raise the alarm rate up to 90 % coverage. This follows from how missing homes are estimated: they absorb the difference, so the total always matches the transformer reading.
 3. **Three estimated homes are enough to hide the attack.** At 90 % coverage, only 3 of 39 connection points have no meter, yet false power goes unnoticed.
 4. **The alarms at partial coverage come from false voltage readings,** which barely affect the current estimate. An attacker who falsifies only power would cause the same error without extra alarms.
-5. **The recommended 30 % is a level for accuracy, not for security.** With honest meters it just meets the limit across all lines (10.0 %, interval 8.7 to 11.4) and misses it on the most loaded line (12.9 %, interval 11.4 to 13.7).
+5. **The recommended 30 % is a level for accuracy, not for security.** Without an attack, the estimate just meets the limit across all lines (10.0 %, interval 8.7 to 11.4) and misses it on the most loaded line (12.9 %, interval 11.4 to 13.7).
 6. **The principle is known, the measured effect is the contribution.** A NYSERDA report (2018, sections 7.4.1 and 10.1.2) already states that estimated loads do not help to detect bad data the way real measurements do. This study measures how large the effect is at the coverage levels of the German guideline.
 
 For practice, this suggests that detection should not rely on the chi-squared test alone while some loads are estimated. Which additional check would work was not studied.

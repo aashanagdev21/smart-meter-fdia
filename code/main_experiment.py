@@ -1,6 +1,6 @@
 """Main experiment: 200 situations, none of them used in the pilot (situations 20 to 219 of the
 same random order). Method, sources and parameters are those of pilot_coverage.py.
-Each situation, placement and coverage is estimated with honest readings and with false
+Each situation, placement and coverage is estimated without false readings and with false
 readings of all kinds (pqv, the attack of the base paper), power only (pq) and voltage only (v).
 
 Usage: python main_experiment.py [first] [count] [placements] [processes]

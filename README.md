@@ -4,7 +4,7 @@ University research project, 5 ECTS, MSc Information and Communication Technolog
 
 **Research question:** How does smart-meter coverage affect the accuracy and attack detection of low-voltage state estimation when six meters send false data?
 
-**Main result:** More smart meters improve the estimate only if they are honest. False power readings stay unnoticed until every home is metered.
+**Main result:** More smart meters improve the estimate only if none of them is manipulated. False power readings stay unnoticed until every home is metered.
 
 ![Current error and alarm rate by smart-meter coverage](results/main_result.png)
 

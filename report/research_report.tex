@@ -318,21 +318,48 @@ Both hypotheses and the analysis were written down after a pilot with 20 situati
 main results were available. The pilot situations are not used again.
 
 \subsection{Principles}
-Every equation comes from a published source, and every parameter from a source or from the list of our own
-choices in Table~\ref{tab:choices}. The ground truth is the AC power flow on the public SimBench
+Table~\ref{tab:eq} shows where each formula comes from. All models, tests and limits are published. What we
+add are plain differences, shares and averages. Parameters come from a source or are listed as our own
+choice (Tables~\ref{tab:setup} and~\ref{tab:choices}). The ground truth is the AC power flow on the public SimBench
 data~\cite{simbench}, computed with pandapower~\cite{pandapower}. No setting was tuned to match published
 results.
+
+\begin{table}[ht]
+\centering
+\caption{Origin of the formulas}
+\label{tab:eq}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lll}
+\toprule
+\textbf{Formula} & \textbf{Source} & \textbf{Use} \\
+\midrule
+Measurement model (\ref{eq:model}) & \cite{volkmann}, Eq.~1 & unchanged \\
+Least squares (\ref{eq:wls}) & \cite{volkmann}, Eq.~3 & $h(\mathbf{x})$ for $\mathbf{Hx}$ \\
+Chi-squared test (\ref{eq:chi}) & \cite{volkmann}, Eq.~8 & unchanged \\
+Unmetered homes (\ref{eq:pseudo}) & \cite{zimmermann}, Eqs.~6, 8 & combined \\
+Balance (\ref{eq:balance}) & derived from Eq.~\ref{eq:pseudo} & own step \\
+Error limits (\ref{eq:err}) & \cite{fnnstudy}, Eqs.~1, 2 & unchanged \\
+MND (\ref{eq:mnd}) & \cite{volkmann}, Eq.~17 & unchanged \\
+Overload factor & \cite{volkmann}, Eqs.~15, 16 & unchanged \\
+Liu's attack vector & \cite{liu09}, section 3.2.1 & scaled (Table~\ref{tab:choices}) \\
+Bootstrap intervals & \cite{efron} & over days \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
 
 \subsection{State Estimation and Bad Data Test}
 Measurements $\mathbf{z}$ depend on the state $\mathbf{x}$, the voltages and angles of all buses, plus noise
 $\mathbf{e}$ \cite[Eq.~1]{volkmann}:
 \begin{equation}
 \mathbf{z} = h(\mathbf{x}) + \mathbf{e}
+\label{eq:model}
 \end{equation}
 Weighted least squares finds the state that fits the measurements best. With weights
 $\mathbf{W}=\mathbf{R}^{-1}$, the inverse of the noise variances, it minimises
 \begin{equation}
 J(\mathbf{x}) = \bigl(\mathbf{z}-h(\mathbf{x})\bigr)^{T}\,\mathbf{W}\,\bigl(\mathbf{z}-h(\mathbf{x})\bigr)
+\label{eq:wls}
 \end{equation}
 This is Eq.~3 of~\cite{volkmann}, written for the non-linear AC model that pandapower solves. The
 chi-squared test raises an alarm if the remaining misfit is larger than noise explains
@@ -346,11 +373,14 @@ accepted rate of false alarms.
 
 \subsection{Homes Without a Meter}
 Let $M$ be the metered homes and $U$ the others. The transformer total $P_T$ minus all meter readings is
-shared among the unmetered homes by their annual consumption $E_i$ \cite[Eq.~8]{zimmermann}:
+shared among the unmetered homes by their annual consumption $E_i$ \cite[Eqs.~6,~8]{zimmermann}:
 \begin{equation}
 \hat P_i = \frac{E_i}{\sum_{j\in U}E_j}\Bigl(P_T-\sum_{k\in M}P_k\Bigr),\quad i\in U
 \label{eq:pseudo}
 \end{equation}
+Their reactive power follows from a constant power factor, as in~\cite{zimmermann}. We take it from the
+SimBench loads (0.93) instead of the 0.95 used there.
+
 Summing Eq.~\ref{eq:pseudo} over $U$ gives
 \begin{equation}
 \sum_{i\in U}\hat P_i+\sum_{k\in M}P_k = P_T
@@ -388,6 +418,7 @@ voltage and the current error to the rated current of the line:
 \begin{equation}
 \Delta U = \frac{|U_{\mathrm{est}}-U_{\mathrm{true}}|}{U_{\mathrm{n}}},\qquad
 \Delta I = \frac{|I_{\mathrm{est}}-I_{\mathrm{true}}|}{I_{\mathrm{rated}}}
+\label{eq:err}
 \end{equation}
 The 99th percentile should not exceed 2\,\% for voltage and 10\,\% for current. Errors are given in per cent
 of these reference values.
@@ -446,7 +477,7 @@ invented scaling factor.
 
 \subsection{Set-up}
 We use the SimBench semi-urban grid with 43 buses (\texttt{1-LV-semiurb4--0-sw}), one day of 96 steps, and
-both attacks of the paper: the random attack, and the attack of Liu et al.~\cite[section 3.2.1]{liu}, which
+both attacks of the paper: the random attack, and the attack of Liu et al.~\cite{liu,liu09}, which
 leaves the residual unchanged. The paper does not report every setting. Table~\ref{tab:choices} lists what
 we chose. In each of 40 repetitions, the day, the buses and the noise are drawn anew.
 
@@ -474,8 +505,8 @@ come from the power flow.
 threshold is not given. We use the chi-squared test of its Eq.~8.
 \item \textbf{Overload factor.} The paper uses the diagnostic tool of pandapower. We compute its Eqs.~15 and~16
 directly.
-\item \textbf{Liu's attack.} The paper refers to the appendix of~\cite{liu}. We use the construction in
-section~3.2.1 of~\cite{liu}.
+\item \textbf{Liu's attack.} The paper refers to the appendix of the journal version~\cite{liu}. We use the
+construction in section~3.2.1 of the conference version~\cite{liu09}.
 \end{itemize}
 This is therefore a replication from the published description, not an exact copy of the experiment.
 
@@ -763,6 +794,8 @@ minutes with nine processes on a laptop. Software: Python~3.11, pandapower~3.4.0
 \bibitem{zimmermann} N. Zimmermann, L. P. Wagner, L. von Rönn, F. Strobel, P. Hüttmann, and F. Gehlhoff, ``Coupling Scenario-Based Grid Simulations with State Estimation: Measurement Requirements for Low-Voltage Networks Under the German Energy Transition Pathway,'' \textit{Energies}, vol. 19, no. 15, 3494, 2026, doi: \href{https://doi.org/10.3390/en19153494}{10.3390/en19153494}.
 
 \bibitem{liu} Y. Liu, P. Ning, and M. K. Reiter, ``False data injection attacks against state estimation in electric power grids,'' \textit{ACM Transactions on Information and System Security}, vol. 14, no. 1, pp. 1--33, 2011, doi: \href{https://doi.org/10.1145/1952982.1952995}{10.1145/1952982.1952995}.
+
+\bibitem{liu09} Y. Liu, P. Ning, and M. K. Reiter, ``False data injection attacks against state estimation in electric power grids,'' in \textit{Proc. 16th ACM Conf. Computer and Communications Security (CCS)}, 2009, pp. 21--32, doi: \href{https://doi.org/10.1145/1653662.1653666}{10.1145/1653662.1653666}.
 
 \bibitem{deng} R. Deng, P. Zhuang, and H. Liang, ``False Data Injection Attacks Against State Estimation in Power Distribution Systems,'' \textit{IEEE Transactions on Smart Grid}, vol. 10, no. 3, pp. 2871--2881, 2019, doi: \href{https://doi.org/10.1109/TSG.2018.2813280}{10.1109/TSG.2018.2813280}.
 

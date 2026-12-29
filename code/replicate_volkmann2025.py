@@ -104,7 +104,7 @@ def random_fdia(z, pos, n, rng, parts="pqv"):
 
 
 def liu_nullspace(H, idx):
-    """Liu, Ning, Reiter (2011), section 3.2.1: B = H(H'H)^-1 H' - I, B' = B[:, idx]."""
+    """Liu, Ning, Reiter (2009), ACM CCS, section 3.2.1: B = H(H'H)^-1 H' - I, B' = B[:, idx]."""
     P = H @ np.linalg.solve(H.T @ H, H.T)
     B = (P - np.eye(len(H)))[:, idx]
     N = np.eye(len(idx)) - np.linalg.pinv(B, rcond=1e-8) @ B

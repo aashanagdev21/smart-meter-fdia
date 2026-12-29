@@ -27,7 +27,7 @@ Base paper: Volkmann, Kaven, Skwarek. *Security Metrics for False Data Injection
 | State estimation | Weighted least squares | Eq. 3 |
 | Bad-data test | Chi-squared | Eq. 8 |
 | Attack 1 | Random values at six meters, limits of Table 1 | Section 4.2 |
-| Attack 2 | Random attack of Liu, Ning, Reiter (2011), B = H(HᵀH)⁻¹Hᵀ − I | Their section 3.2.1 |
+| Attack 2 | Random attack of Liu, Ning, Reiter (2009), B = H(HᵀH)⁻¹Hᵀ − I | Their section 3.2.1 |
 | Measures | Overload factor, mean nodal deviation (MND) | Eqs. 15–17 |
 | Duration | 96 steps of 15 minutes | p. 214 |
 
@@ -41,7 +41,7 @@ Base paper: Volkmann, Kaven, Skwarek. *Security Metrics for False Data Injection
 | Size of Liu's attack | Largest power change equals the 10 kW limit of Table 1 |
 | Unit of the voltage limits | Printed as "0.95–1.05 kV"; read as per unit |
 
-Four steps differ. The paper builds later measurements from the previous state estimate; here they always come from the power flow. The paper also set the attack limits with a different residual test (its Eq. 9), whose threshold it does not give; here the chi-squared test of its Eq. 8 is used. The paper computes the overload factor with the diagnostic tool of pandapower; here Eqs. 15 and 16 are computed directly. For the second attack, the paper refers to the appendix of Liu et al.; here their section 3.2.1 is used. This is a replication from the published description, not an exact copy.
+Four steps differ. The paper builds later measurements from the previous state estimate; here they always come from the power flow. The paper also set the attack limits with a different residual test (its Eq. 9), whose threshold it does not give; here the chi-squared test of its Eq. 8 is used. The paper computes the overload factor with the diagnostic tool of pandapower; here Eqs. 15 and 16 are computed directly. For the second attack, the paper refers to the appendix of the 2011 journal version of Liu et al.; here section 3.2.1 of their 2009 conference paper is used. This is a replication from the published description, not an exact copy.
 
 **Check of the code:** with noise-free measurements, the estimate matches the true state (largest voltage error 2·10⁻⁹ p.u.).
 
@@ -88,7 +88,7 @@ The random attack of the base paper is kept. Only the share of homes with a smar
 | Grid | SimBench `1-LV-semiurb4--2-sw`, 2034 scenario, 39 connection points | VDE FNN study, section 2.3.2, uses this scenario |
 | Situations | 200 time steps on 45 days, drawn from the 1 % with the highest net load | VDE FNN study, section 3.1 |
 | Metering | Transformer total plus smart meters at 15, 30, 50, 70, 90 and 100 % of connection points (6, 12, 20, 28, 36 and 39 meters); five random placements per situation | Zimmermann et al. (2026), constellation K2 |
-| Homes without a meter | Transformer total minus meter readings, shared by annual consumption | Zimmermann et al., Eq. 8 |
+| Homes without a meter | Transformer total minus meter readings, shared by annual consumption. Reactive power from the constant power factor of the SimBench loads (0.93; the source uses 0.95) | Zimmermann et al., Eqs. 6 and 8 |
 | Accuracy limits | 10 % current, 2 % voltage, 99th percentile | VDE FNN study, Eqs. 1 and 2 |
 | Noise: smart meter, transformer | 2 %, 1 % | VDE FNN study, sections 3.2.3 and 3.2.1 |
 | Noise: estimated load, reference voltage | 25 %, 0.5 % | Zimmermann et al., section 5.1 |
@@ -171,7 +171,7 @@ For practice, this suggests that detection should not rely on the chi-squared te
 ## Sources
 
 - Volkmann, Kaven, Skwarek. IFIP SEC 2025, IFIP AICT 746, pp. 205–218. [doi](https://doi.org/10.1007/978-3-031-92886-4_14)
-- Liu, Ning, Reiter. ACM TISSEC 14(1), 2011. [doi](https://doi.org/10.1145/1952982.1952995)
+- Liu, Ning, Reiter. ACM CCS, 2009, pp. 21–32. [doi](https://doi.org/10.1145/1653662.1653666). Journal version: ACM TISSEC 14(1), 2011. [doi](https://doi.org/10.1145/1952982.1952995)
 - Consentec, Bergische Universität Wuppertal. Study on grid state determination for VDE FNN. [PDF](https://www.vde.com/resource/blob/2362498/eb3ec76a6b56d6bdb0427c7baa50ddcf/vde-fnn-studie-netzzustandsermittlung-niederspannung-data.pdf)
 - Zimmermann et al. Energies 19(15), 2026. [doi](https://doi.org/10.3390/en19153494)
 - NYSERDA. Fundamental Research Challenges for Distribution State Estimation. Report 18-37, 2018. [PDF](https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Publications/Research/Electic-Power-Delivery/18-37-Fundamental-Research-Challenges.pdf)

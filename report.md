@@ -41,7 +41,7 @@ Base paper: Volkmann, Kaven, Skwarek. *Security Metrics for False Data Injection
 | Size of Liu's attack | Largest power change equals the 10 kW limit of Table 1 |
 | Unit of the voltage limits | Printed as "0.95–1.05 kV"; read as per unit |
 
-Two steps differ. The paper builds later measurements from the previous state estimate; here they always come from the power flow. The paper also set the attack limits with a different residual test (its Eq. 9), whose threshold it does not give; here the chi-squared test of its Eq. 8 is used.
+Four steps differ. The paper builds later measurements from the previous state estimate; here they always come from the power flow. The paper also set the attack limits with a different residual test (its Eq. 9), whose threshold it does not give; here the chi-squared test of its Eq. 8 is used. The paper computes the overload factor with the diagnostic tool of pandapower; here Eqs. 15 and 16 are computed directly. For the second attack, the paper refers to the appendix of Liu et al.; here their section 3.2.1 is used. This is a replication from the published description, not an exact copy.
 
 **Check of the code:** with noise-free measurements, the estimate matches the true state (largest voltage error 2·10⁻⁹ p.u.).
 
@@ -63,6 +63,7 @@ Highest absolute MND, paper Table 2:
 - **Reproduced:** 7 of 8 values of Table 2 lie within our range. The overload factor is zero for both attacks, as in the paper.
 - **Not reproduced:** the overall means printed in Figs. 2 and 3. Only 4 of 8 lie within our range. The clearest gap is active power under the random attack: −0.72 in the paper, +0.04 to +0.12 here. The cause is unknown; the authors would have to be asked.
 - The ranges are wide because the paper does not name the day or the buses. "Within range" is therefore a weak test.
+- **What is compared:** the comparison with the paper only checks whether our implementation behaves similarly. The conclusions on coverage compare our own runs with and without the attack, in the same set-up and against a known ground truth.
 
 ## 4. What the replication adds
 

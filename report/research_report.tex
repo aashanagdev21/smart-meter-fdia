@@ -466,9 +466,18 @@ Size of Liu's attack & Largest power change equals the 10\,kW of Table~\ref{tab:
 \end{tabular}
 \end{table}
 
-Two steps differ from the paper. It builds later measurements from the previous state estimate, while ours
-always come from the power flow. It also set the attack limits with a different residual test (its Eq.~9)
-whose threshold is not given, while we use the chi-squared test of its Eq.~8.
+Four steps differ from the paper:
+\begin{itemize}
+\item \textbf{Measurements.} The paper builds later measurements from the previous state estimate. Ours always
+come from the power flow.
+\item \textbf{Alarm test.} The paper set the attack limits with a different residual test (its Eq.~9), whose
+threshold is not given. We use the chi-squared test of its Eq.~8.
+\item \textbf{Overload factor.} The paper uses the diagnostic tool of pandapower. We compute its Eqs.~15 and~16
+directly.
+\item \textbf{Liu's attack.} The paper refers to the appendix of~\cite{liu}. We use the construction in
+section~3.2.1 of~\cite{liu}.
+\end{itemize}
+This is therefore a replication from the published description, not an exact copy of the experiment.
 
 With noise-free measurements, our estimate matches the true state to within
 $2\cdot10^{-9}$\,p.u.\ of voltage.
@@ -513,6 +522,11 @@ not know the cause.
 
 Our ranges are wide because the paper names neither the day nor the buses. ``Within range'' is therefore a
 weak test, and we call the replication partly successful.
+
+\textbf{What is compared.} The comparison with the paper only checks whether our implementation behaves
+similarly. The conclusions on coverage do not rest on it: they compare our own runs with and without the
+attack, in the same set-up and against a known ground truth. We do not compare the error or alarm rates of
+Section~\ref{sec:results} with numbers from the paper.
 
 \begin{figure*}[t]
 \centering
@@ -571,7 +585,7 @@ predicts.
 sign or was zero before, however small the change. For the extension we therefore use the error against the
 ground truth.
 
-\section{Results}
+\section{Results}\label{sec:results}
 
 \begin{table*}[t]
 \centering

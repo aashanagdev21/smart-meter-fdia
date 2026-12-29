@@ -1,2 +1,8 @@
 __pycache__/
 *_raw.json
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk

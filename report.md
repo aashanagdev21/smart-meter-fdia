@@ -1,6 +1,6 @@
 # Do More Smart Meters Help? Accuracy and Attack Detection in a Low-Voltage Grid
 
-**Results report: replication and extension of Volkmann et al. (2025)**
+**Short version of the results. The full report is [report/research_report.pdf](report/research_report.pdf).**
 
 Author: [name, matriculation number] · Supervisor: [name] · 29 December 2026
 
@@ -10,7 +10,7 @@ Author: [name, matriculation number] · Supervisor: [name] · 29 December 2026
 
 **Answer for the grid studied**
 
-- With honest meters, more coverage steadily improves the estimate. At 30 % coverage, the level recommended by VDE FNN, the current error is right at the 10 % limit.
+- With honest meters, more coverage steadily improves the estimate. At 30 % coverage, the level recommended by VDE FNN, the current error is right at the 10 % limit across all lines, and above it (12.9 %) on the most loaded line.
 - With six false meters, the error stays between 10.7 and 12.4 % at every coverage. More meters do not repair the accuracy.
 - False power readings cause this error. They raise no additional alarms up to 90 % coverage. Only when every home is metered does the alarm rate jump, to 91 %.
 
@@ -41,7 +41,7 @@ Base paper: Volkmann, Kaven, Skwarek. *Security Metrics for False Data Injection
 | Size of Liu's attack | Largest power change equals the 10 kW limit of Table 1 |
 | Unit of the voltage limits | Printed as "0.95–1.05 kV"; read as per unit |
 
-One step differs: the paper builds later measurements from the previous state estimate. Here they always come from the power flow.
+Two steps differ. The paper builds later measurements from the previous state estimate; here they always come from the power flow. The paper also set the attack limits with a different residual test (its Eq. 9), whose threshold it does not give; here the chi-squared test of its Eq. 8 is used.
 
 **Check of the code:** with noise-free measurements, the estimate matches the true state (largest voltage error 2·10⁻⁹ p.u.).
 
@@ -74,7 +74,7 @@ Alarm rate of the chi-squared test, which the paper does not report:
 | 1 % (8 repetitions) | 6.1 % | 95 % | 6.1 % |
 | 0.5 % (8 repetitions) | 6.1 % | 100 % | 6.1 % |
 
-1. **The random attack is not undetected under these noise levels.** The paper chose its limits so that the test finds nothing. Whether that holds depends on the assumed meter noise, which the paper does not state.
+1. **The random attack can be detected.** The paper chose its limits so that its own test (Eq. 9) finds nothing. This does not contradict our result: whether the attack stays undetected depends on the test and on the meter noise, which the paper does not state.
 2. **The alarms come from the voltage values.** At 2 % noise, false voltages alone give 33 %, while false active or reactive power alone gives about 4.5 %, the same as without an attack. This agrees with the paper's remark on p. 213.
 3. **The MND can overstate an effect.** By Eq. 17 it is ±1 whenever a value changes sign or was close to zero, however small the change. The authors mention the second case themselves (p. 214).
 
@@ -95,6 +95,7 @@ The random attack of the base paper is kept. Only the share of homes with a smar
 
 - **Runs:** 24,000. Each situation is estimated with honest readings, all readings false, only power false, and only voltage false, using the same noise and placements. No estimation failed.
 - **Uncertainty:** 95 % bootstrap intervals over days, because steps of one day resemble each other.
+- **False meters:** always six. That is every meter at 15 % coverage, but only 15 % of them at full coverage.
 - **Pilot:** 20 other situations were used to test the method. They are not part of these results. The hypotheses and the analysis were written down after the pilot and before the main results were available.
 - **Check:** with exact inputs and full metering, the estimate matches the true state.
 
@@ -130,13 +131,27 @@ Which readings matter (change against no attack, percentage points):
 
 The voltage error stays below the 2 % limit in every case. All values are in `results/main_summary.json`.
 
+**Check on the most loaded line.** The VDE FNN study evaluates the current error only on critical, highly loaded segments (principle P11). The analysis above uses all 42 lines. This check repeats it for the line with the highest true loading in each situation. It was added after the main results were known, so it is exploratory.
+
+| Coverage | Error, no attack | Error, attack | Mean error, no attack (points) | Mean error, attack (points) |
+|---|---|---|---|---|
+| 15 % | 15.0 [12.7, 15.9] | 12.9 [11.6, 14.1] | +3.3 | −2.6 |
+| 30 % | 12.9 [11.4, 13.7] | 12.7 [11.5, 14.8] | +2.6 | −3.3 |
+| 50 % | 10.1 [9.0, 11.8] | 13.0 [11.7, 15.0] | +1.8 | −4.0 |
+| 70 % | 7.5 [6.3, 8.6] | 13.4 [12.6, 15.6] | +0.9 | −4.5 |
+| 90 % | 2.7 [2.6, 3.1] | 16.3 [14.6, 18.1] | +0.2 | −3.9 |
+| 100 % | 0.6 [0.5, 0.6] | 11.4 [9.8, 12.3] | +0.0 | −1.5 |
+
+The pattern is the same. Two things differ: at 30 % coverage, even honest meters miss the 10 % limit, and under attack the line looks less loaded than it is. All values are in `results/critical_line.json`.
+
 ## 7. Interpretation
 
 1. **H1 is supported.** Without an attack, the error falls from 11.7 to 0.3 % as coverage rises. Under attack it does not fall. The effect of the attack is clear from 50 % coverage upwards; at 15 and 30 % its interval includes zero.
 2. **H2 is supported.** False power readings do not raise the alarm rate up to 90 % coverage. This follows from how missing homes are estimated: they absorb the difference, so the total always matches the transformer reading.
 3. **Three estimated homes are enough to hide the attack.** At 90 % coverage, only 3 of 39 connection points have no meter, yet false power goes unnoticed.
 4. **The alarms at partial coverage come from false voltage readings,** which barely affect the current estimate. An attacker who falsifies only power would cause the same error without extra alarms.
-5. **The recommended 30 % is a level for accuracy, not for security.** With honest meters it just meets the limit (10.0 %, interval 8.7 to 11.4), so there is no margin.
+5. **The recommended 30 % is a level for accuracy, not for security.** With honest meters it just meets the limit across all lines (10.0 %, interval 8.7 to 11.4) and misses it on the most loaded line (12.9 %, interval 11.4 to 13.7).
+6. **The principle is known, the measured effect is the contribution.** A NYSERDA report (2018, sections 7.4.1 and 10.1.2) already states that estimated loads do not help to detect bad data the way real measurements do. This study measures how large the effect is at the coverage levels of the German guideline.
 
 For practice, this suggests that detection should not rely on the chi-squared test alone while some loads are estimated. Which additional check would work was not studied.
 
@@ -148,7 +163,9 @@ For practice, this suggests that detection should not rely on the chi-squared te
 - The jump at 100 % needs a meter at every connection point, which is unlikely in practice.
 - The simulation is balanced and uses 15-minute values. The regulation calls for one-minute values.
 - Solar output is not estimated separately, although the VDE FNN study describes doing so.
+- The number of false meters is fixed, so their share falls as coverage rises.
 - The replication could not reproduce all printed values (section 3).
+- The literature search was not systematic. Molnar and Vokony (2021), a close study, was assessed only from its abstract.
 
 ## Sources
 
@@ -156,5 +173,7 @@ For practice, this suggests that detection should not rely on the chi-squared te
 - Liu, Ning, Reiter. ACM TISSEC 14(1), 2011. [doi](https://doi.org/10.1145/1952982.1952995)
 - Consentec, Bergische Universität Wuppertal. Study on grid state determination for VDE FNN. [PDF](https://www.vde.com/resource/blob/2362498/eb3ec76a6b56d6bdb0427c7baa50ddcf/vde-fnn-studie-netzzustandsermittlung-niederspannung-data.pdf)
 - Zimmermann et al. Energies 19(15), 2026. [doi](https://doi.org/10.3390/en19153494)
+- NYSERDA. Fundamental Research Challenges for Distribution State Estimation. Report 18-37, 2018. [PDF](https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Publications/Research/Electic-Power-Delivery/18-37-Fundamental-Research-Challenges.pdf)
+- Molnar, Vokony. IEEE EEEIC / I&CPS Europe, 2021. [doi](https://doi.org/10.1109/eeeic/icpseurope51590.2021.9584491)
 - Efron, Tibshirani. *An Introduction to the Bootstrap*. Chapman and Hall, 1993.
 - Full reference list: see [proposal.md](proposal.md)

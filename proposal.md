@@ -31,10 +31,12 @@ These levels were derived for accuracy, assuming honest measurements. It is open
 - Attackers who know the grid model can bypass the usual bad-data detection [3]. Later work extends such attacks to distribution grids [4].
 - Kaven et al. [5] simulate false data injection on a German low-voltage grid. They report how far the estimate shifts, but not how often the attack is detected.
 - **Base paper:** Volkmann et al. [9] add two measures of attack impact and compare two attacks on six meters over one day. The attacks were built to stay undetected, so no detection rate is given, and meter coverage is not varied. The authors suggest that additional measurement equipment would make detection easier, at a higher cost, but do not test this.
+- Two further studies are close. Molnar and Vokony [10] analyse the impact and detectability of false data in distribution state estimation, also with pandapower. According to its abstract, it compares cases with and without solar power; coverage is not mentioned. Radoglou-Grammatikis et al. [11] attack a smart meter on a laboratory low-voltage grid and detect this in the network traffic, without state estimation.
+- That estimated loads are weak evidence against bad data is known [12]. What is missing is how large the effect is at the recommended coverage levels.
 - The coverage levels have been tested for accuracy [6, 7], not with manipulated meters.
-- A 2026 review [8] notes that most studies of these attacks use transmission benchmarks, which limits their transfer to low-voltage grids.
+- A recent review [8] notes that most studies of these attacks use transmission benchmarks, which limits their transfer to low-voltage grids.
 
-In the search for this proposal, no study was found that measures accuracy and detection under attack at different coverage levels. This will be checked systematically in the first work phase.
+In the search for this proposal, no study was found that measures accuracy and detection under attack at different coverage levels. The search was based on keywords. It will be repeated systematically in the first work phase, and [10] will be read in full.
 
 ## 4. Research question
 
@@ -121,5 +123,8 @@ Code, settings, random seeds and results are published with the report. Everythi
 5. Kaven, Volkmann, Skwarek. Assessing Effects of Cyber-Attacks on Smart Grids through Power Grid and Communication Co-Simulation. KuVS FG NetSoft, 2025. [doi](http://dx.doi.org/10.15496/publikation-105115)
 6. Consentec, Bergische Universität Wuppertal. Study on grid state determination in low-voltage grids for VDE FNN. [PDF](https://www.vde.com/resource/blob/2362498/eb3ec76a6b56d6bdb0427c7baa50ddcf/vde-fnn-studie-netzzustandsermittlung-niederspannung-data.pdf)
 7. Zimmermann et al. Coupling Scenario-Based Grid Simulations with State Estimation. Energies 19(15), 2026. [doi](https://doi.org/10.3390/en19153494)
-8. Krämer, Stadler, Waffenschmidt et al. Review of state estimation methods for low-voltage distribution grids. Energy Conversion and Management 372, 122282. [doi](https://doi.org/10.1016/j.enconman.2026.122282)
+8. Krämer, Stadler, Waffenschmidt. Review of state estimation methods for low-voltage distribution grids: observability and operational challenges. Energy Conversion and Management 372, 122282, 2027. [doi](https://doi.org/10.1016/j.enconman.2026.122282)
 9. Volkmann, Kaven, Skwarek. Security Metrics for False Data Injection in Smart Grids. IFIP SEC 2025, IFIP AICT 746, pp. 205–218. [doi](https://doi.org/10.1007/978-3-031-92886-4_14)
+10. Molnar, Vokony. Impact analysis of false data injection attacks on distribution system state estimation. IEEE EEEIC / I&CPS Europe, 2021. [doi](https://doi.org/10.1109/eeeic/icpseurope51590.2021.9584491)
+11. Radoglou-Grammatikis et al. False Data Injection Attacks against Low Voltage Distribution Systems. IEEE GLOBECOM, 2022, pp. 1856–1861. [doi](https://doi.org/10.1109/globecom48099.2022.10000880), [preprint](https://zenodo.org/records/8355396)
+12. NYSERDA. Fundamental Research Challenges for Distribution State Estimation to Enable High-Performing Grids. Report 18-37, 2018, sections 7.4.1 and 10.1.2. [PDF](https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Publications/Research/Electic-Power-Delivery/18-37-Fundamental-Research-Challenges.pdf)

@@ -1,0 +1,770 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[top=2cm,bottom=2cm,left=1.8cm,right=1.8cm]{geometry}
+\setlength{\columnsep}{18pt}
+% ---- Font ----
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+% ---- Math / symbols ----
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+% ---- Tables ----
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{etoolbox}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\AtBeginEnvironment{tabular}{\small}            % uniform small font in every table
+% ---- Floats / algorithms ----
+\usepackage{subcaption}
+\captionsetup[table]{font=small,labelfont=bf,skip=4pt}
+\captionsetup[figure]{font=small,labelfont=bf,skip=6pt}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+% ---- Layout ----
+\usepackage{fancyhdr}
+\usepackage[nobottomtitles*]{titlesec}
+\usepackage{tocloft}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{setspace}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,parsep=0pt,topsep=3pt,leftmargin=*}
+\usepackage{placeins}
+% ---- TikZ (method figure) ----
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% ---- Section heading style ----
+\titleformat{\section}{\normalsize\bfseries\color{black}}{\thesection.}{0.6em}{}[\vspace{-0.2em}\hrule\vspace{0.2em}]
+\titleformat{\subsection}{\small\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\small\itshape\bfseries}{\thesubsubsection}{0.6em}{}
+\titlespacing{\section}{0pt}{6pt}{3pt}
+\titlespacing{\subsection}{0pt}{4pt}{2pt}
+\titlespacing{\subsubsection}{0pt}{3pt}{1pt}
+\input{tables.tex}                              % table rows, written by code/make_report_tables.py
+\newcommand{\todo}[1]{\colorbox{yellow}{[#1]}}  % open entries on the title page
+\hypersetup{pdftitle={Do More Smart Meters Help? Accuracy and Attack Detection in a Low-Voltage Grid}}
+\emergencystretch=1.5em
+\renewcommand{\bottomtitlespace}{0.08\textheight}
+\setcounter{dbltopnumber}{4}\setcounter{topnumber}{4}\setcounter{totalnumber}{6}
+\renewcommand{\dbltopfraction}{0.92}\renewcommand{\topfraction}{0.92}\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}\renewcommand{\dblfloatpagefraction}{0.85}
+
+% ---- Header / Footer ----
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\scriptsize\textit{Do More Smart Meters Help?}}
+\rhead{\scriptsize\textit{Research Report -- FAU, December 2026}}
+\rfoot{\scriptsize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+\pagenumbering{roman}
+\onecolumn
+
+% ============================================================
+%  TITLE PAGE
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+
+{\LARGE\bfseries Do More Smart Meters Help?\\[0.4em]
+Accuracy and Attack Detection\\[0.4em]
+in a Low-Voltage Grid\par}
+
+\vspace{0.8cm}
+\rule{\linewidth}{1.5pt}
+\vspace{0.4cm}
+
+{\Large\bfseries Research Report\par}
+
+\vspace{2cm}
+
+\begin{tabular}{rl}
+\textbf{Author:}          & \todo{name} \\[0.3em]
+\textbf{Registration No.:}& \todo{number} \\[0.3em]
+\textbf{Email:}           & \todo{email} \\[0.8em]
+\textbf{Supervisor:}      & \todo{name} \\[0.3em]
+\textbf{Department:}      & \todo{department} \\[0.3em]
+\textbf{Institution:}     & Friedrich-Alexander-Universität \\
+                          & Erlangen-Nürnberg (FAU) \\[0.8em]
+\textbf{Project:}         & 5 ECTS, MSc Information and \\
+                          & Communication Technology \\
+\end{tabular}
+
+\vfill
+
+\rule{\linewidth}{0.5pt}
+\par\vspace{0.2cm}
+{\small\itshape
+This report replicates a published study of false data injection in a German low-voltage grid
+\cite{volkmann} and extends it by one variable: the share of homes with a smart meter. All results
+come from simulation on the public SimBench data \cite{simbench}. The main experiment has 24{,}000
+runs over 200 high-load situations.
+\par}
+\end{titlepage}
+
+% ============================================================
+%  TABLE OF CONTENTS
+% ============================================================
+\thispagestyle{plain}
+\tableofcontents
+\clearpage
+
+% ============================================================
+%  TWO-COLUMN BODY  (abstract rendered full-width above columns)
+% ============================================================
+\pagenumbering{arabic}
+\twocolumn[%
+\noindent{\large\bfseries Abstract}\quad\hrulefill
+\medskip
+
+\noindent\small\setstretch{1.15}%
+Operators of low-voltage grids estimate the state of their grid from a few smart meters, because most
+homes do not have one. A German guideline recommends how many meters are needed~\cite{hinweis}. It was
+derived for accuracy and assumes that every meter is honest. This report asks how smart-meter coverage
+affects the accuracy and the attack detection of state estimation when six meters send false data.
+
+\smallskip\noindent We first replicate the attack study of Volkmann et al.~\cite{volkmann}. Seven of the eight values in its
+main results table lie within the range of our 40 repetitions, but only four of the eight averages
+printed in its figures do. We then keep its random attack and change only the coverage, from 15 to
+100\,\% of homes.
+
+\smallskip\noindent With honest meters, the 99th percentile of the current error falls from \textbf{11.7\,\%} to
+\textbf{0.3\,\%} as coverage rises. Under attack it stays between \textbf{10.7 and 12.4\,\%} at every
+coverage, above the published limit of 10\,\%. At the
+recommended 30\,\% coverage, honest meters only just meet this limit across all lines, and miss it on the
+most loaded line. False power readings cause the error under attack. They add no alarms
+to the chi-squared test up to 90\,\% coverage, where only three homes have no meter. Once every home is
+metered, they raise the alarm rate to \textbf{91\,\%}. The reason is the way unmetered homes are
+estimated: they absorb whatever a false meter leaves out, so the total still matches.
+
+\smallskip\noindent In the grid studied, more meters therefore improve accuracy only if they are honest. The recommended
+coverage is a level for accuracy, not for security.
+
+\smallskip
+\noindent\textbf{Keywords:} False data injection, state estimation, smart meters, low-voltage grid,
+bad data detection, replication study.
+
+\bigskip\noindent\rule{\linewidth}{0.4pt}\medskip
+]
+
+\setstretch{1.1}
+\section{Introduction}
+
+\subsection{Problem Statement}
+Heat pumps and wallboxes can overload a local cable. German grid operators may throttle such devices, but
+only on the basis of a calculated grid state~\cite{bnetza}. Few homes have a smart meter, so most of the
+input to this calculation is itself an estimate.
+
+A guideline by VDE FNN recommends how many homes should be metered~\cite{hinweis}. For radial grids in
+which the total power at the transformer is measured, it is 30\,\% of the suitable connections. This level
+was derived for accuracy, with measurement errors but without manipulation~\cite{fnnstudy}.
+
+A smart meter is also a device outside the operator's control. If some meters send false values, two things
+matter: how wrong the estimate becomes, and whether the operator notices. It is open whether the
+recommended coverage helps with either.
+
+\subsection{Limits of Existing Work}
+Volkmann et al.~\cite{volkmann} simulate two attacks on six meters of a German low-voltage grid and show how
+far the estimate shifts. The attacks were tuned to stay undetected, so the paper gives no detection rate,
+and every bus has a meter. The authors expect that additional measurement equipment would make attacks
+easier to detect, at a higher cost, but do not test this.
+
+Studies of meter coverage have the opposite gap. They vary the number of meters but assume that all of them
+are honest~\cite{fnnstudy,zimmermann}.
+
+\subsection{Contributions}
+\begin{enumerate}
+\item \textbf{Replication.} We rebuild both attacks and both impact measures of~\cite{volkmann} from their
+published equations, and report what could and could not be reproduced.
+\item \textbf{Detection rates.} We add the alarm rate of the chi-squared test, which the paper does not
+report.
+\item \textbf{Effect of coverage.} We measure accuracy and alarm rate at six levels of coverage, with and
+without the attack, in otherwise identical runs.
+\item \textbf{Cause.} We separate false power from false voltage readings, and show which of them causes the
+error and which the alarms.
+\end{enumerate}
+
+We do not propose a new defence. The contribution is evidence about an existing recommendation.
+
+\section{Related Work}
+
+\subsection{False Data Injection}
+Liu et al.~\cite{liu} showed that an attacker who knows the grid model can change measurements without
+changing the residual that bad data detection relies on. Deng et al.~\cite{deng} extend such attacks to
+distribution grids. A recent review notes that most studies of these attacks use transmission benchmarks,
+which limits how far they transfer to low-voltage grids~\cite{kraemer}.
+
+\subsection{Attacks on Distribution and Low-Voltage Grids}
+Kaven et al.~\cite{kaven} inject false data into a co-simulated low-voltage grid and report how far the
+estimate shifts. Volkmann et al.~\cite{volkmann}, the base paper of this report, add two measures of attack
+impact, the overload factor and the mean nodal deviation.
+
+Two further studies are close to ours. Molnar and Vokony~\cite{molnar} analyse the impact and detectability
+of false data in distribution state estimation, also with pandapower. According to its abstract, that study compares
+cases with and without solar power; coverage is not mentioned.
+Radoglou-Grammatikis et al.~\cite{radoglou} attack the link between a smart meter and the control system on
+a laboratory low-voltage grid. They detect the attack in the network traffic with an autoencoder, and do
+not use state estimation.
+
+\subsection{Coverage and Estimated Loads}
+The study behind the VDE FNN guideline~\cite{fnnstudy} and Zimmermann et al.~\cite{zimmermann} test how many
+smart meters an accurate estimate needs. Both replace missing meters by estimated loads, known as
+pseudo-measurements.
+
+That such values are weak evidence against bad data is known. A report for the New York State energy agency
+states that they do not help to detect bad data in the way real measurements do, and that an error in a
+critical measurement, one without redundancy, leaves no residual at all~\cite{nyserda}. Our result is a
+measured case of this principle, not a new principle.
+
+\subsection{Research Gap}
+Table~\ref{tab:gap} compares the closest studies. In our search we found no study that measures accuracy and
+detection under attack at different levels of smart-meter coverage. The search was based on keywords and
+was not systematic, so we do not claim to be the first.
+
+\begin{table}[ht]
+\centering
+\caption{Closest studies and what they cover}
+\label{tab:gap}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+ & \textbf{False} & \textbf{Attack} & \textbf{Coverage} & \textbf{Low} \\
+\textbf{Study} & \textbf{meters} & \textbf{detection} & \textbf{varied} & \textbf{voltage} \\
+\midrule
+Volkmann et al.~\cite{volkmann}      & yes & no  & no  & yes \\
+Molnar, Vokony~\cite{molnar}$^{a}$   & yes & yes & not stated & not stated \\
+Radoglou-Gr. et al.~\cite{radoglou}  & yes & yes$^{b}$ & no & yes \\
+VDE FNN study~\cite{fnnstudy}        & no  & no  & yes & yes \\
+Zimmermann et al.~\cite{zimmermann}  & no  & no  & yes & yes \\
+\textbf{This report}                 & yes & yes & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+
+\smallskip
+{\scriptsize $^{a}$\,From the abstract, which names detectability. $^{b}$\,In network traffic, not in state estimation.}
+\end{table}
+
+\section{Methodology}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!60, rounded corners=2pt, align=center, font=\footnotesize, text width=2.62cm,
+              minimum height=1.55cm, inner sep=4pt},
+  arr/.style={-{Stealth[length=5pt]}, line width=0.7pt, draw=black!70}]
+\node[box, fill=blue!8] (a) {\textbf{Ground truth}\\Power flow on SimBench data};
+\node[box, fill=blue!8, right=0.62cm of a] (b) {\textbf{Meter readings}\\Truth plus noise};
+\node[box, fill=orange!18, right=0.62cm of b] (c) {\textbf{Attack}\\Six meters: none, $P$ and $Q$, $U$, or all};
+\node[box, fill=blue!8, right=0.62cm of c] (d) {\textbf{Unmetered homes}\\Total minus readings (Eq.~\ref{eq:pseudo})};
+\node[box, fill=blue!8, right=0.62cm of d] (e) {\textbf{State estimation}\\Weighted least squares};
+\node[box, fill=green!12, text width=2.0cm, anchor=north east] (f) at ($(e.south east)+(0,-0.75)$) {\textbf{Alarm?}\\Chi-squared test (Eq.~\ref{eq:chi})};
+\node[box, fill=green!12, below=0.75cm of a] (g) {\textbf{Error}\\Estimate against truth};
+\foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[arr] (\x) -- (\y);
+\draw[arr] (e.south -| f.north) -- (f.north);
+\draw[arr] (a) -- (g);
+\draw[arr] ($(e.south west)+(0.25,0)$) |- (g.east);
+\end{tikzpicture}
+\caption{Sequence of one run. Only the attack and the share of metered homes change between runs of the same
+situation. The estimate is compared with the ground truth, which a real operator does not know.}
+\label{fig:method}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Set-up of the main experiment}
+\label{tab:setup}
+\begin{tabular}{p{3.4cm}p{8.8cm}p{4.0cm}}
+\toprule
+\textbf{Element} & \textbf{Choice} & \textbf{Source} \\
+\midrule
+Grid & SimBench \texttt{1-LV-semiurb4--2-sw}, 2034 scenario, 39 connection points, 42 lines & \cite{fnnstudy}, section 2.3.2 \\
+Situations & 200 time steps on 45 days, drawn from the 1\,\% with the highest net load & \cite{fnnstudy}, section 3.1 \\
+\textbf{Coverage (variable)} & \textbf{15, 30, 50, 70, 90 and 100\,\%}: 6, 12, 20, 28, 36 and 39 meters & 15, 30, 70\,\%: \cite{hinweis} \\
+Meter positions & Five random placements per situation & Our choice \\
+Metering & Transformer total plus smart meters & \cite{zimmermann}, constellation K2 \\
+Meter noise & Smart meter 2\,\%, transformer 1\,\% (standard deviation) & \cite{fnnstudy}, sections 3.2.3, 3.2.1 \\
+Other uncertainty & Estimated load 25\,\%, reference voltage 0.5\,\% & \cite{zimmermann}, section 5.1 \\
+Attack & Random values at six meters & \cite{volkmann}, section 4.2 \\
+Accuracy limits & 10\,\% current, 2\,\% voltage, 99th percentile & \cite{fnnstudy}, section 2.1.4 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Research Question and Hypotheses}
+\textit{How does smart-meter coverage affect the accuracy and attack detection of low-voltage state
+estimation when six meters send false data?}
+
+\begin{itemize}
+\item \textbf{H1:} Without an attack, the error falls as coverage rises. Under attack, it does not.
+\item \textbf{H2:} False power readings do not raise the alarm rate while some homes are estimated, but do so
+at full coverage.
+\end{itemize}
+
+Both hypotheses and the analysis were written down after a pilot with 20 situations and before the
+main results were available. The pilot situations are not used again.
+
+\subsection{Principles}
+Every equation comes from a published source, and every parameter from a source or from the list of our own
+choices in Table~\ref{tab:choices}. The ground truth is the AC power flow on the public SimBench
+data~\cite{simbench}, computed with pandapower~\cite{pandapower}. No setting was tuned to match published
+results.
+
+\subsection{State Estimation and Bad Data Test}
+Measurements $\mathbf{z}$ depend on the state $\mathbf{x}$, the voltages and angles of all buses, plus noise
+$\mathbf{e}$ \cite[Eq.~1]{volkmann}:
+\begin{equation}
+\mathbf{z} = h(\mathbf{x}) + \mathbf{e}
+\end{equation}
+Weighted least squares finds the state that fits the measurements best. With weights
+$\mathbf{W}=\mathbf{R}^{-1}$, the inverse of the noise variances, it minimises
+\begin{equation}
+J(\mathbf{x}) = \bigl(\mathbf{z}-h(\mathbf{x})\bigr)^{T}\,\mathbf{W}\,\bigl(\mathbf{z}-h(\mathbf{x})\bigr)
+\end{equation}
+This is Eq.~3 of~\cite{volkmann}, written for the non-linear AC model that pandapower solves. The
+chi-squared test raises an alarm if the remaining misfit is larger than noise explains
+\cite[Eq.~8]{volkmann}:
+\begin{equation}
+J(\hat{\mathbf{x}}) > \chi^{2}_{\alpha}(m-n)
+\label{eq:chi}
+\end{equation}
+Here $m$ is the number of measurements, $n$ the number of state variables, and $\alpha = 5\,\%$ the
+accepted rate of false alarms.
+
+\subsection{Homes Without a Meter}
+Let $M$ be the metered homes and $U$ the others. The transformer total $P_T$ minus all meter readings is
+shared among the unmetered homes by their annual consumption $E_i$ \cite[Eq.~8]{zimmermann}:
+\begin{equation}
+\hat P_i = \frac{E_i}{\sum_{j\in U}E_j}\Bigl(P_T-\sum_{k\in M}P_k\Bigr),\quad i\in U
+\label{eq:pseudo}
+\end{equation}
+Summing Eq.~\ref{eq:pseudo} over $U$ gives
+\begin{equation}
+\sum_{i\in U}\hat P_i+\sum_{k\in M}P_k = P_T
+\label{eq:balance}
+\end{equation}
+\textbf{This balance holds for any readings $P_k$, true or false.} If a false meter reports 3\,kW too
+little, the unmetered homes are assigned 3\,kW more. This is the reasoning behind H2.
+
+\subsection{Attack}
+We use the \textit{random data} attack of~\cite{volkmann}. Six meters report uniformly distributed random
+values within the limits of Table~\ref{tab:limits}. Besides the full attack, we run two variants in which
+only the power readings ($P$, $Q$) or only the voltage readings ($U$) are false.
+
+\begin{table}[ht]
+\centering
+\caption{Limits of the random attack \cite[Table 1]{volkmann}}
+\label{tab:limits}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Reading} & \textbf{Minimum} & \textbf{Maximum} \\
+\midrule
+Voltage $U$ (p.u.)$^{a}$       & 0.95       & 1.05 \\
+Active power $P$ (MW)          & $10^{-6}$  & $10^{-2}$ \\
+Reactive power $Q$ (Mvar)      & $-10^{-5}$ & $10^{-5}$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\scriptsize $^{a}$\,Printed as kV in the paper; only plausible as per unit.}
+\end{table}
+
+\subsection{Measures}
+\textbf{Accuracy.} The VDE FNN study~\cite[Eqs.~1,~2]{fnnstudy} relates the voltage error to the nominal
+voltage and the current error to the rated current of the line:
+\begin{equation}
+\Delta U = \frac{|U_{\mathrm{est}}-U_{\mathrm{true}}|}{U_{\mathrm{n}}},\qquad
+\Delta I = \frac{|I_{\mathrm{est}}-I_{\mathrm{true}}|}{I_{\mathrm{rated}}}
+\end{equation}
+The 99th percentile should not exceed 2\,\% for voltage and 10\,\% for current. Errors are given in per cent
+of these reference values.
+
+\textbf{Detection.} The alarm rate is the share of runs in which Eq.~\ref{eq:chi} raises an alarm. Without an
+attack, it is the false-alarm rate.
+
+\textbf{Impact measures of the base paper.} The overload factor is the average share of buses cut off by
+overloads. The mean nodal deviation (MND) compares the estimate with and without the attack over $T$ time
+steps \cite[Eq.~17]{volkmann}:
+\begin{equation}
+\mathrm{MND}_i=\frac1T\sum_{t}\frac{x_{i,\mathrm{bad},t}-x_{i,t}}{|x_{i,\mathrm{bad},t}|+|x_{i,t}|}\in[-1,1]
+\label{eq:mnd}
+\end{equation}
+
+\subsection{Design of the Main Experiment}
+Table~\ref{tab:setup} lists the set-up and its sources, Fig.~\ref{fig:method} the sequence, and
+Algorithm~\ref{alg:main} the comparison. All variants of a situation share the same loads, meter
+positions, noise and false values. A difference between them is therefore caused by the attack.
+
+\begin{algorithm}[ht]
+\caption{Paired comparison in the main experiment}
+\label{alg:main}
+\begin{algorithmic}[1]
+\small
+\For{each of 200 situations}
+  \State true state $\gets$ AC power flow
+  \For{each of 5 placements}
+    \State draw noise, order of homes, false values
+    \For{each coverage $c$}
+      \State meter the first $\lceil 39c\rceil$ homes in this order
+      \For{none, all, power only, voltage only}
+        \State falsify the first six meters accordingly
+        \State fill in unmetered homes (Eq.~\ref{eq:pseudo})
+        \State estimate state; test (Eq.~\ref{eq:chi})
+        \State store errors and alarm
+      \EndFor
+    \EndFor
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+This gives $200\times5\times6\times4 = 24{,}000$ runs. All of them converged.
+
+\textbf{Uncertainty.} Time steps of one day resemble each other. The 95\,\% intervals therefore come from a
+percentile bootstrap~\cite{efron} that resamples whole days, with 1{,}000 repetitions.
+
+\textbf{Check of the code.} With exact inputs and full metering, the estimate matches the true state.
+
+\textbf{Why overloads are not counted.} In the 400 steps with the highest load, the most loaded line of
+this grid reaches only about 40\,\% of its rating. Counting hidden overloads would have required an
+invented scaling factor.
+
+\section{Replication of the Base Paper}
+
+\subsection{Set-up}
+We use the SimBench semi-urban grid with 43 buses (\texttt{1-LV-semiurb4--0-sw}), one day of 96 steps, and
+both attacks of the paper: the random attack, and the attack of Liu et al.~\cite[section 3.2.1]{liu}, which
+leaves the residual unchanged. The paper does not report every setting. Table~\ref{tab:choices} lists what
+we chose. In each of 40 repetitions, the day, the buses and the noise are drawn anew.
+
+\begin{table}[ht]
+\centering
+\caption{Settings the paper does not report}
+\label{tab:choices}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+\textbf{Setting} & \textbf{Our choice} \\
+\midrule
+Meter noise & 2\,\%, from~\cite{fnnstudy}; 1 and 0.5\,\% as a check \\
+Significance level & 5\,\%, default of pandapower \\
+Day, six buses, noise & Random in each repetition \\
+Size of Liu's attack & Largest power change equals the 10\,kW of Table~\ref{tab:limits} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two steps differ from the paper. It builds later measurements from the previous state estimate, while ours
+always come from the power flow. It also set the attack limits with a different residual test (its Eq.~9)
+whose threshold is not given, while we use the chi-squared test of its Eq.~8.
+
+With noise-free measurements, our estimate matches the true state to within
+$2\cdot10^{-9}$\,p.u.\ of voltage.
+
+\subsection{Comparison With the Printed Results}
+\begin{table}[ht]
+\centering
+\caption{Highest absolute MND, compared with Table~2 of~\cite{volkmann} (40 repetitions, 2\,\% noise)}
+\label{tab:repl}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Attack} & \textbf{Paper} & \textbf{Our median} & \textbf{Our range} & \textbf{Within} \\
+\midrule
+\RowsRepl
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Overall mean of the MND, compared with the values printed in Figs.~2 and~3 of~\cite{volkmann}}
+\label{tab:means}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Attack} & \textbf{Paper} & \textbf{Our median} & \textbf{Our range} & \textbf{Within} \\
+\midrule
+\RowsMeans
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\textbf{Reproduced.} Seven of the eight values in Table~\ref{tab:repl} lie within our range. The eighth is
+slightly above it. The overload factor is zero for both attacks, as in the paper.
+
+\textbf{Not reproduced.} Only four of the eight averages in Table~\ref{tab:means} lie within our range. The
+clearest gap is active power under the random attack: $-0.72$ in the paper, $+0.04$ to $+0.12$ here. We do
+not know the cause.
+
+Our ranges are wide because the paper names neither the day nor the buses. ``Within range'' is therefore a
+weak test, and we call the replication partly successful.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/main_result.pdf}
+\caption{Current error and alarm rate by smart-meter coverage. Bars show 95\,\% intervals. On the left,
+``False voltage only'' lies on top of ``No attack''. On the right, ``False power only'' does so up to
+90\,\%.}
+\label{fig:main}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Current error (99th percentile, limit 10\,\%) and alarm rate, without attack and with the full
+attack. 95\,\% intervals in brackets}
+\label{tab:main}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Current error (\%)}} & \multicolumn{2}{c}{\textbf{Alarm rate (\%)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+\textbf{Coverage} & \textbf{No attack} & \textbf{Attack} & \textbf{Change (points)} & \textbf{No attack} & \textbf{Attack} \\
+\midrule
+\RowsMain
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Detection Rates}
+\begin{table}[ht]
+\centering
+\caption{Alarm rate of the chi-squared test in \%, by meter noise. $U$, $P$, $Q$: random attack on this
+reading only}
+\label{tab:alarm}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Noise} & \textbf{Rep.} & \textbf{No attack} & \textbf{Random} & \textbf{Liu} & \textbf{$U$} & \textbf{$P$} & \textbf{$Q$} \\
+\midrule
+\RowsAlarm
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\textbf{The random attack can be detected.} With 2\,\% noise, the chi-squared test raises an alarm in 31\,\%
+of the steps, against 4.5\,\% without an attack (Table~\ref{tab:alarm}). With more precise meters it is
+found almost always. This does not contradict the paper, which used another test and does not state its
+noise. It shows that ``undetected'' depends on both.
+
+\textbf{The alarms come from the voltage.} False voltages alone explain them. This agrees with the remark in
+the paper that detection is most sensitive to voltage (p.~213).
+
+\textbf{Liu's attack is not detected.} Its alarm rate equals the rate without an attack, as the theory
+predicts.
+
+\textbf{The MND can overstate an effect.} By Eq.~\ref{eq:mnd}, a term is $\pm1$ whenever a value changes its
+sign or was zero before, however small the change. For the extension we therefore use the error against the
+ground truth.
+
+\section{Results}
+
+\begin{table*}[t]
+\centering
+\caption{Change against the run without attack, in percentage points, when only one kind of reading is
+false. 95\,\% intervals in brackets}
+\label{tab:parts}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{False power only}} & \multicolumn{2}{c}{\textbf{False voltage only}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Coverage} & \textbf{Current error} & \textbf{Alarm rate} & \textbf{Current error} & \textbf{Alarm rate} \\
+\midrule
+\RowsParts
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Check on the most loaded line only (true loading 22 to 41\,\%, median 30\,\%). Mean error: positive
+if the line appears more loaded than it is. 95\,\% intervals in brackets}
+\label{tab:crit}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Current error, 99th percentile (\%)}} & \multicolumn{2}{c}{\textbf{Mean error (points)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+\textbf{Coverage} & \textbf{No attack} & \textbf{Attack} & \textbf{Change (points)} & \textbf{No attack} & \textbf{Attack} \\
+\midrule
+\RowsCrit
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Accuracy and Detection}
+Fig.~\ref{fig:main} and Table~\ref{tab:main} show the main result.
+
+\textbf{Honest meters.} The error falls steadily, from 11.7\,\% at 15\,\% coverage to 0.3\,\% at full
+coverage. At the recommended 30\,\% it is 10.0\,\%, right at the limit.
+
+\textbf{False meters.} The error no longer falls. It lies between 10.7 and 12.4\,\% at every coverage. The
+effect of the attack is clear from 50\,\% coverage upwards. At 15 and 30\,\% its interval includes zero,
+because the estimate is already poor without an attack.
+
+\textbf{Detection.} The full attack is noticed in 54\,\% of runs at 15\,\% coverage, but only in 27\,\% at
+90\,\%. More meters make it \textit{less} likely to be noticed until every home is metered. Then the rate
+jumps to 94\,\%.
+
+\textbf{Voltage.} The voltage error stays below the 2\,\% limit in every case (Table~\ref{tab:volt}).
+
+\begin{table}[ht]
+\centering
+\caption{Voltage error (99th percentile, limit 2\,\%)}
+\label{tab:volt}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Coverage} & \textbf{No attack (\%)} & \textbf{Attack (\%)} \\
+\midrule
+\RowsVolt
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Which False Readings Matter}
+Table~\ref{tab:parts} separates the two kinds of false readings. They have opposite effects.
+
+\begin{itemize}
+\item \textbf{False power causes the error and goes unnoticed.} Up to 90\,\% coverage it does not raise the
+alarm rate. At full coverage it adds 85 points.
+\item \textbf{False voltage causes the alarms and does little harm.} It barely changes the current error.
+\end{itemize}
+
+An attacker who falsifies only power would thus cause the same current error without extra alarms.
+
+\subsection{Check on the Most Loaded Line}
+The VDE FNN study evaluates the current error only on critical, highly loaded segments~\cite{fnnstudy}. Our
+main analysis uses all 42 lines. As a check, Table~\ref{tab:crit} repeats it for the line with the highest
+true loading in each situation. We added this check after the main results were known, so it is
+exploratory.
+
+\begin{itemize}
+\item \textbf{The main pattern holds.} With honest meters the error falls to 0.6\,\%. Under attack it stays
+above 11\,\%.
+\item \textbf{The recommended 30\,\% does not meet the limit here.} Even with honest meters the error is
+12.9\,\%. Whether 30\,\% is enough in our grid depends on which lines are counted.
+\item \textbf{Under attack, the line looks less loaded than it is,} on average by 1.5 to 4.5 points. This is
+the unfavourable direction for an operator who looks for congestion.
+\end{itemize}
+
+\subsection{Hypotheses}
+\textbf{H1 is supported.} The error falls with coverage only when the meters are honest. \textbf{H2 is
+supported.} False power raises the alarm rate only at full coverage.
+
+\section{Discussion}
+
+\subsection{Why the Attack Stays Hidden}
+The chi-squared test looks for contradictions between measurements. While some homes are estimated,
+Eq.~\ref{eq:balance} guarantees that the power values add up, whatever the false meters report. The missing
+load is moved to other homes, and nothing contradicts it.
+
+Three estimated homes are enough for this. At 90\,\% coverage, 36 of 39 connection points are metered, yet
+false power still causes no extra alarms. Only at full coverage is there no home left to absorb the
+difference, and the readings contradict the transformer total.
+
+This fits the known weakness of pseudo-measurements~\cite{nyserda}. What our experiment adds is the size of
+the effect at the coverage levels a German operator would consider.
+
+\subsection{What It Means for the Recommended Coverage}
+The recommended 30\,\% is a level for accuracy. In our grid it has no margin even with honest meters, and it
+gives no protection against false power readings. Installing more meters improves the honest case but not
+the attacked one. While some homes are estimated, operators should not rely on the chi-squared test alone
+to find false meters.
+
+\subsection{Relation to the Base Paper}
+Volkmann et al.\ expect that additional measurement equipment would make attacks easier to detect. They have
+in mind independent equipment whose results can be compared with the smart meters. Our result does not
+contradict this. It shows that more smart meters of the same kind are not a substitute for it, unless they
+cover every home.
+
+\section{Limitations and Future Work}
+
+\subsection{Limitations}
+\begin{itemize}
+\item \textbf{Scope.} One synthetic grid, one attack and one type of metering. The results show an effect
+and do not represent all German grids.
+\item \textbf{Fixed number of false meters.} Six false meters are all meters at 15\,\% coverage, but only
+15\,\% of them at full coverage. The share of false meters was not varied.
+\item \textbf{No real overload.} The lines are far below their rating. The study does not show that an
+overload would be missed.
+\item \textbf{Trusted transformer.} The transformer reading is assumed to be honest.
+\item \textbf{Full coverage is unlikely in practice,} so the jump at 100\,\% is mainly an explanation of the
+mechanism.
+\item \textbf{Simplified grid model.} The simulation is balanced and uses 15-minute values. The regulation
+calls for one-minute values~\cite{bnetza}. Solar output is not estimated separately.
+\item \textbf{Literature.} The search was not systematic, and~\cite{molnar} was assessed from its abstract.
+\end{itemize}
+
+\subsection{Future Work}
+\begin{itemize}
+\item Repeat the experiment with measurements per feeder, which the guideline also covers. The balance of
+Eq.~\ref{eq:balance} would then hold per feeder, which leaves fewer homes to absorb a false value.
+\item Vary the number of false meters, and use grids that reach their limits.
+\item Test additional checks, such as comparing a reading with the past consumption of the same home.
+\end{itemize}
+
+\section{Conclusion}
+We replicated a published false data injection study and extended it by smart-meter coverage. The
+replication was partly successful: the main table is largely reproduced, half of the averages in the
+figures are not.
+
+In the grid studied, more smart meters make the estimate more accurate only if they are honest. With six
+false meters, the current error stays above the 10\,\% limit at every coverage. False power readings cause
+this error and cannot be seen by the standard test until every home is metered, because homes without a
+meter absorb the difference. The recommended coverage should therefore be read as a level for accuracy, not
+for security.
+
+\section*{Reproducibility}
+\addcontentsline{toc}{section}{Reproducibility}
+Code, random seeds, settings and results are submitted with this report. The rows of all
+result tables are generated from the stored results. The main experiment took 34
+minutes with nine processes on a laptop. Software: Python~3.11, pandapower~3.4.0, simbench~1.6.2.
+
+{\small\setstretch{1.0}
+\begin{thebibliography}{00}
+\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+\bibitem{volkmann} M. Volkmann, S. Kaven, and V. Skwarek, ``Security Metrics for False Data Injection in Smart Grids,'' in \textit{ICT Systems Security and Privacy Protection (IFIP SEC 2025)}, IFIP AICT, vol. 746, Springer, 2025, pp. 205--218, doi: \href{https://doi.org/10.1007/978-3-031-92886-4_14}{10.1007/978-3-031-92886-4\_14}.
+
+\bibitem{simbench} S. Meinecke et al., ``SimBench---A Benchmark Dataset of Electric Power Systems to Compare Innovative Solutions Based on Power Flow Analysis,'' \textit{Energies}, vol. 13, no. 12, 3290, 2020, doi: \href{https://doi.org/10.3390/en13123290}{10.3390/en13123290}.
+
+\bibitem{hinweis} VDE FNN, ``Standardisiertes Vorgehen für die Durchführung der Netzzustandsermittlung auf Basis von Echtzeit-Messwerten in der Niederspannung,'' VDE FNN Hinweis, version 1.0, Apr. 2025. [Online]. Available: \href{https://www.vde.com/resource/blob/2383942/463b8b623a5394e189434660ce2dc7e6/vde-fnn-hinweis-netzustandsermittlung-data.pdf}{vde.com (PDF)}.
+
+\bibitem{bnetza} Bundesnetzagentur, ``Festlegung BK6-22-300, Anlage 1,'' 2023. [Online]. Available: \href{https://www.bundesnetzagentur.de/DE/Beschlusskammern/1_GZ/BK6-GZ/2022/BK6-22-300/Beschluss/BK6-22-300_Beschluss_Anlage1.pdf?__blob=publicationFile&v=1}{bundesnetzagentur.de (PDF)}.
+
+\bibitem{fnnstudy} Consentec GmbH and Bergische Universität Wuppertal, ``Standardisiertes Vorgehen für die Durchführung von Netzzustandsermittlungen auf Basis von Echtzeit-Messwerten in der Niederspannung,'' study for VDE FNN, Dec. 2024. [Online]. Available: \href{https://www.vde.com/resource/blob/2362498/eb3ec76a6b56d6bdb0427c7baa50ddcf/vde-fnn-studie-netzzustandsermittlung-niederspannung-data.pdf}{vde.com (PDF)}.
+
+\bibitem{zimmermann} N. Zimmermann, L. P. Wagner, L. von Rönn, F. Strobel, P. Hüttmann, and F. Gehlhoff, ``Coupling Scenario-Based Grid Simulations with State Estimation: Measurement Requirements for Low-Voltage Networks Under the German Energy Transition Pathway,'' \textit{Energies}, vol. 19, no. 15, 3494, 2026, doi: \href{https://doi.org/10.3390/en19153494}{10.3390/en19153494}.
+
+\bibitem{liu} Y. Liu, P. Ning, and M. K. Reiter, ``False data injection attacks against state estimation in electric power grids,'' \textit{ACM Transactions on Information and System Security}, vol. 14, no. 1, pp. 1--33, 2011, doi: \href{https://doi.org/10.1145/1952982.1952995}{10.1145/1952982.1952995}.
+
+\bibitem{deng} R. Deng, P. Zhuang, and H. Liang, ``False Data Injection Attacks Against State Estimation in Power Distribution Systems,'' \textit{IEEE Transactions on Smart Grid}, vol. 10, no. 3, pp. 2871--2881, 2019, doi: \href{https://doi.org/10.1109/TSG.2018.2813280}{10.1109/TSG.2018.2813280}.
+
+\bibitem{kraemer} M. Krämer, I. Stadler, and E. Waffenschmidt, ``Review of state estimation methods for low-voltage distribution grids: observability and operational challenges,'' \textit{Energy Conversion and Management}, vol. 372, 122282, 2027, doi: \href{https://doi.org/10.1016/j.enconman.2026.122282}{10.1016/j.enconman.2026.122282}.
+
+\bibitem{kaven} S. Kaven, M. Volkmann, and V. Skwarek, ``Assessing Effects of Cyber-Attacks on Smart Grids through Power Grid and Communication Co-Simulation,'' KuVS Fachgespräch Network Softwarization, Universität Tübingen, 2025, doi: \href{https://doi.org/10.15496/publikation-105115}{10.15496/publikation-105115}.
+
+\bibitem{molnar} M. Molnar and I. Vokony, ``Impact analysis of false data injection attacks on distribution system state estimation,'' in \textit{Proc. IEEE EEEIC / I\&CPS Europe}, 2021, pp. 1--6, doi: \href{https://doi.org/10.1109/eeeic/icpseurope51590.2021.9584491}{10.1109/EEEIC/ICPSEurope51590.2021.9584491}.
+
+\bibitem{radoglou} P. Radoglou-Grammatikis et al., ``False Data Injection Attacks against Low Voltage Distribution Systems,'' in \textit{Proc. IEEE GLOBECOM}, 2022, pp. 1856--1861, doi: \href{https://doi.org/10.1109/globecom48099.2022.10000880}{10.1109/GLOBECOM48099.2022.10000880}. Preprint: \href{https://zenodo.org/records/8355396}{zenodo.org/records/8355396}.
+
+\bibitem{nyserda} NYSERDA, ``Fundamental Research Challenges for Distribution State Estimation to Enable High-Performing Grids,'' Report 18-37, prepared by Smarter Grid Solutions, May 2018, sections 7.4.1 and 10.1.2. [Online]. Available: \href{https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Publications/Research/Electic-Power-Delivery/18-37-Fundamental-Research-Challenges.pdf}{nyserda.ny.gov (PDF)}.
+
+\bibitem{pandapower} L. Thurner et al., ``pandapower---An Open-Source Python Tool for Convenient Modeling, Analysis, and Optimization of Electric Power Systems,'' \textit{IEEE Transactions on Power Systems}, vol. 33, no. 6, pp. 6510--6521, 2018, doi: \href{https://doi.org/10.1109/TPWRS.2018.2829021}{10.1109/TPWRS.2018.2829021}.
+
+\bibitem{efron} B. Efron and R. J. Tibshirani, \textit{An Introduction to the Bootstrap}. Chapman and Hall, 1993.
+\end{thebibliography}}
+
+\end{document}

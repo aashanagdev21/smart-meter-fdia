@@ -10,8 +10,9 @@ University research project, 5 ECTS, MSc Information and Communication Technolog
 
 | File | Content |
 |---|---|
+| [report/research_report.pdf](report/research_report.pdf) | **Full report** (LaTeX source in the same folder) |
 | [proposal.md](proposal.md) | Problem, research gap, question, method, references |
-| [report.md](report.md) | Replication of the base paper, extension, results, limitations |
+| [report.md](report.md) | Short version of the results |
 | `code/` | Simulation, analysis and figure |
 | `results/` | Results, including the raw data of the main experiment |
 
@@ -25,7 +26,10 @@ pip install -r requirements.txt
 # from the stored results, about a minute
 python code/summarise_replication.py
 python code/analyse_main.py
+python code/check_critical_line.py
 python code/plot_main.py
+python code/make_report_tables.py
+cd report && latexmk -pdf research_report.tex && cd ..
 
 # everything from the start
 python code/replicate_volkmann2025.py 40 6
